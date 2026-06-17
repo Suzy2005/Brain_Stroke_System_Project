@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | StrokeRisk AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    
+    /* ===== HEADER ===== */
+    .header {
+        background: white;
+        padding: 12px 32px;
+        border-radius: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        border-bottom: 3px solid #667eea;
+    }
+    
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .header-logo {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: white;
+    }
+    .header-title h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        line-height: 1.2;
+    }
+    .header-title span {
+        font-size: 12px;
+        color: #64748b;
+        display: block;
+    }
+    
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    /* Profile Dropdown */
+    .profile-container {
+        position: relative;
+        cursor: pointer;
+    }
+    .profile-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 16px 6px 6px;
+        border-radius: 40px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .profile-btn:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102,126,234,0.15);
+    }
+    .profile-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+    }
+    .profile-info {
+        text-align: left;
+        line-height: 1.2;
+    }
+    .profile-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+        display: block;
+    }
+    .profile-email {
+        font-size: 11px;
+        color: #94a3b8;
+        display: block;
+    }
+    .profile-arrow {
+        color: #94a3b8;
+        font-size: 14px;
+        transition: transform 0.3s;
+    }
+    .profile-btn.active .profile-arrow {
+        transform: rotate(180deg);
+    }
+    
+    .profile-dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        min-width: 220px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        padding: 8px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        border: 1px solid #f1f5f9;
+    }
+    .profile-dropdown.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        color: #334155;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+        cursor: pointer;
+    }
+    .dropdown-item:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+    .dropdown-item i {
+        width: 20px;
+        color: #667eea;
+        font-size: 16px;
+    }
+    .dropdown-divider {
+        height: 1px;
+        background: #f1f5f9;
+        margin: 6px 12px;
+    }
+    .dropdown-item.danger {
+        color: #dc2626;
+    }
+    .dropdown-item.danger i {
+        color: #dc2626;
+    }
+    .dropdown-item.danger:hover {
+        background: #fef2f2;
+    }
+    
+    /* Stats */
+    .stats-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        gap: 24px; margin-bottom: 30px;
+    }
+    .stat-card {
+        background: white; padding: 24px; border-radius: 24px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0;
+        height: 4px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+    .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .stat-icon {
+        width: 55px; height: 55px; border-radius: 18px;
+        display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .stat-value { font-size: 42px; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
+    .stat-label { color: #64748b; font-size: 14px; font-weight: 500; }
+    .stat-trend { font-size: 12px; color: #10b981; margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+    
+    /* Charts */
+    .charts-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 24px; margin-bottom: 30px;
+    }
+    .chart-card {
+        background: white; border-radius: 24px; padding: 24px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .chart-title { font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .chart-title i { color: #667eea; }
+    .chart-container { position: relative; height: 300px; }
+    
+    /* Table */
+    .table-card {
+        background: white; border-radius: 24px; padding: 24px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .table-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 20px; flex-wrap: wrap; gap: 15px;
+    }
+    .table-header h3 { font-size: 18px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white; padding: 10px 24px; border-radius: 12px;
+        text-decoration: none; font-size: 14px; font-weight: 600;
+        transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px;
+        border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(102,126,234,0.3); }
+    .btn-edit {
+        background: #3b82f6; color: white; padding: 6px 12px; border-radius: 8px;
+        text-decoration: none; font-size: 12px; font-weight: 600;
+        transition: all 0.3s; border: none; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-edit:hover { background: #2563eb; transform: scale(1.05); }
+    .btn-delete {
+        background: #ef4444; color: white; padding: 6px 12px; border-radius: 8px;
+        border: none; font-size: 12px; font-weight: 600;
+        transition: all 0.3s; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-delete:hover { background: #dc2626; transform: scale(1.05); }
+    
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        text-align: left; padding: 14px 12px;
+        background: #f8fafc; font-size: 13px; font-weight: 700;
+        color: #475569; border-bottom: 2px solid #e2e8f0;
+    }
+    td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #334155; }
+    tr:hover { background: #f8fafc; }
+    .risk-badge {
+        padding: 5px 12px; border-radius: 20px; font-size: 12px;
+        font-weight: 700; display: inline-block;
+    }
+    .risk-high { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #dc2626; }
+    .risk-low { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #10b981; }
+    .risk-pending { background: #fef3c7; color: #d97706; }
+    .empty-state { text-align: center; padding: 60px; color: #94a3b8; }
+    .empty-state i { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+    .actions-cell { display: flex; gap: 8px; flex-wrap: wrap; }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+        .stats-grid { grid-template-columns: 1fr; }
+        .header { flex-direction: column; gap: 15px; padding: 16px; }
+        .header-right { width: 100%; justify-content: space-between; }
+        .container { padding: 10px; }
+        .actions-cell { flex-direction: column; }
+        .profile-btn { padding: 6px 12px; }
+        .profile-info .profile-email { display: none; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <!-- Left: System Name -->
+        <div class="header-left">
+            <div class="header-logo">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div class="header-title">
+                <h1>Brain Stroke System</h1>
+                <span>AI-Powered Early Risk Assessment</span>
+            </div>
+        </div>
+        
+        <!-- Right: Profile (Notification Removed) -->
+        <div class="header-right">
+            <!-- Profile Dropdown -->
+            <div class="profile-container" id="profileContainer">
+                <button class="profile-btn" id="profileBtn" onclick="toggleDropdown()">
+                    <div class="profile-avatar">SA</div>
+                    <div class="profile-info">
+                        <span class="profile-name">Sumaya Alem</span>
+                        <span class="profile-email">sumayaalem69@gmail.com</span>
+                    </div>
+                    <i class="fas fa-chevron-down profile-arrow"></i>
+                </button>
+                
+                <!-- Dropdown Menu -->
+                <div class="profile-dropdown" id="profileDropdown">
+                    <button class="dropdown-item" onclick="alert('My Profile')">
+                        <i class="fas fa-user"></i> My Profile
+                    </button>
+                    <button class="dropdown-item" onclick="alert('Messages')">
+                        <i class="fas fa-envelope"></i> Messages
+                    </button>
+                    <button class="dropdown-item" onclick="alert('Activity Log')">
+                        <i class="fas fa-clock"></i> Activity
+                    </button>
+                    <button class="dropdown-item" onclick="alert('FAQ')">
+                        <i class="fas fa-question-circle"></i> FAQ
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <a href="/logout" class="dropdown-item danger">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon" style="background:#eef2ff;"><i class="fas fa-users" style="color:#4f46e5;"></i></div>
+                <i class="fas fa-chart-line" style="color:#10b981;"></i>
+            </div>
+            <div class="stat-value">{{ total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-trend"><i class="fas fa-arrow-up"></i> All registered patients</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon" style="background:#fef3c7;"><i class="fas fa-chart-bar" style="color:#d97706;"></i></div>
+                <i class="fas fa-check-circle" style="color:#10b981;"></i>
+            </div>
+            <div class="stat-value">{{ total_predictions }}</div>
+            <div class="stat-label">Total Predictions</div>
+            <div class="stat-trend"><i class="fas fa-check"></i> Completed assessments</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon" style="background:#fee2e2;"><i class="fas fa-exclamation-triangle" style="color:#dc2626;"></i></div>
+            </div>
+            <div class="stat-value">{{ high_risk }}</div>
+            <div class="stat-label">High Risk Patients</div>
+            <div class="stat-trend">
+                {% if total_predictions > 0 %}{{ "%.1f"|format(high_risk/total_predictions*100) }}% of total{% else %}0%{% endif %}
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon" style="background:#dcfce7;"><i class="fas fa-shield-alt" style="color:#10b981;"></i></div>
+            </div>
+            <div class="stat-value">{{ low_risk }}</div>
+            <div class="stat-label">Low Risk Patients</div>
+            <div class="stat-trend">
+                {% if total_predictions > 0 %}{{ "%.1f"|format(low_risk/total_predictions*100) }}% of total{% else %}0%{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-chart-pie"></i> Risk Distribution</div>
+            <div class="chart-container"><canvas id="riskPieChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-chart-line"></i> Monthly Trend</div>
+            <div class="chart-container"><canvas id="trendChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- All Patients Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3><i class="fas fa-users"></i> All Patients</h3>
+            <a href="/patient" class="btn-primary"><i class="fas fa-plus"></i> New Patient</a>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Prediction</th>
+                        <th>Risk Level</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients|reverse %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ p.full_name }}</strong></td>
+                        <td>{{ p.age }}</td>
+                        <td>{{ p.gender }}</td>
+                        <td>{{ p.phone if p.phone else '-' }}</td>
+                        <td>{{ p.prediction if p.prediction else 'Pending' }}</td>
+                        <td>
+                            {% if p.prediction == 'High Stroke Risk' %}
+                                <span class="risk-badge risk-high"><i class="fas fa-exclamation-circle"></i> High Risk</span>
+                            {% elif p.prediction == 'Low Stroke Risk' %}
+                                <span class="risk-badge risk-low"><i class="fas fa-check-circle"></i> Low Risk</span>
+                            {% else %}
+                                <span class="risk-badge risk-pending"><i class="fas fa-clock"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.prediction_date[:16].replace('T', ' ') if p.prediction_date else p.created_at[:16].replace('T', ' ') if p.created_at else '-' }}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a href="/edit_patient/{{ p.id }}" class="btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <button class="btn-delete" onclick="deletePatient('{{ p.id }}', '{{ p.full_name }}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="fas fa-folder-open"></i>
+                                <p>No patients registered yet</p>
+                                <a href="/patient" class="btn-primary" style="margin-top:16px;display:inline-block;">
+                                    Register First Patient →
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="chart-data" data-high-risk="{{ high_risk }}" data-low-risk="{{ low_risk }}" style="display:none;"></div>
+
+<script>
+    // ===== PROFILE DROPDOWN TOGGLE =====
+    function toggleDropdown() {
+        var dropdown = document.getElementById('profileDropdown');
+        var btn = document.getElementById('profileBtn');
+        dropdown.classList.toggle('show');
+        btn.classList.toggle('active');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        var container = document.getElementById('profileContainer');
+        if (!container.contains(event.target)) {
+            document.getElementById('profileDropdown').classList.remove('show');
+            document.getElementById('profileBtn').classList.remove('active');
+        }
+    });
+
+    // ===== DELETE PATIENT =====
+    function deletePatient(patientId, patientName) {
+        if (confirm('⚠️ Are you sure you want to delete patient "' + patientName + '"? This action cannot be undone!')) {
+            window.location.href = '/delete_patient/' + patientId;
+        }
+    }
+
+    // ===== CHARTS =====
+    var chartDataElement = document.getElementById('chart-data');
+    var highRiskValue = parseInt(chartDataElement.getAttribute('data-high-risk')) || 0;
+    var lowRiskValue = parseInt(chartDataElement.getAttribute('data-low-risk')) || 0;
+    
+    var pieCtx = document.getElementById('riskPieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['High Risk', 'Low Risk'],
+            datasets: [{
+                data: [highRiskValue, lowRiskValue],
+                backgroundColor: ['#ef4444', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'bottom', 
+                    labels: { 
+                        font: { size: 13, weight: '600' }, 
+                        usePointStyle: true, 
+                        padding: 20 
+                    } 
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var total = highRiskValue + lowRiskValue;
+                            var percentage = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                            return context.label + ': ' + context.raw + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+
+    fetch('/api/stats')
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(data) {
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            var highData = months.map(function(m) {
+                return data.trend[m] ? data.trend[m].high : 0;
+            });
+            var lowData = months.map(function(m) {
+                return data.trend[m] ? data.trend[m].low : 0;
+            });
+            
+            var trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { 
+                            label: 'High Risk', 
+                            data: highData, 
+                            borderColor: '#ef4444', 
+                            backgroundColor: 'rgba(239,68,68,0.1)', 
+                            tension: 0.4, 
+                            fill: true,
+                            pointBackgroundColor: '#ef4444',
+                            pointBorderColor: '#fff',
+                            pointRadius: 4
+                        },
+                        { 
+                            label: 'Low Risk', 
+                            data: lowData, 
+                            borderColor: '#10b981', 
+                            backgroundColor: 'rgba(16,185,129,0.1)', 
+                            tension: 0.4, 
+                            fill: true,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: '#fff',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { 
+                        legend: { position: 'top' } 
+                    }, 
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: { grid: { display: false } }
+                    } 
+                }
+            });
+        })
+        .catch(function(error) {
+            console.error('Error loading trend data:', error);
+        });
+</script>
+</body>
+</html>

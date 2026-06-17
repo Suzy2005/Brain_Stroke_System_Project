@@ -1,0 +1,32 @@
+{
+  "admin": {
+    "password": "scrypt:32768:8:1$zHGAjaT1ej1203Tt$2a1d201f05deed74f8c2506195e84a3b6758e800c2c8800db4469461002b0dcf091c2b5ee9c1eea94045619bd1e2627e7169bf56c932a81678e864b0dfa6bf5c",
+    "role": "admin",
+    "name": "admin"
+  },
+  "doctor@hospital.com": {
+    "password": "scrypt:32768:8:1$SO2Tccw8TqCdPpxe$d9459ac5090776c91825f5da188f6cd9b4f689d06d7d1d01293d532307cb640045e05cda9fd623f7fca3b9513f8c2f2acc4b5df7fd39a8841d42043c77bf1f8a",
+    "role": "doctor",
+    "name": "Doctor"
+  },
+  "dr.jane.smith@hospital.com": {
+    "password": "scrypt:32768:8:1$duFxBu4ETgQxqx8f$266752e072aabafcbf580ab1034f056ec953cd04ec7e9306c294ea5bef08fdec68cc86aba75d4164fc076080a4b9d37eaa5562a22a08de0baea3b092d88c3446",
+    "role": "doctor",
+    "name": "Dr Jane Smith"
+  },
+  "sumayaalem69@gmail.com": {
+    "password": "scrypt:32768:8:1$F88LZ9EtfI9ATc5W$abab613e21574a1e45318a28b301ec96a77fe9f4ea7caf045d9e17cb0fe93328cd805d0f8b92d40cdf38f918b12721c8bf31af601dd3f4d3902f250e73dc2619",
+    "role": "doctor",
+    "name": "Sumayaalem69"
+  },
+  "sumayamohameddahiralem@gmail.com": {
+    "password": "scrypt:32768:8:1$8PDrDNB07C76q0Cr$ba7038102b4bf2928112ab93ff585a7938d28971b5e5a9a9ae1ef94945c1b1df3574b5a896718f181ef7ed3d641c6d350344dd2677241fffd5f4dd20c3b7a79e",
+    "role": "doctor",
+    "name": "Drs Sumaya Alem"
+  },
+  "sumayamohamed@gmail.com": {
+    "password": "scrypt:32768:8:1$q4efUXVk4rUpFrN2$7f6b0e9f3355196168b33abc2d19b3b63c5e1c0db8abfdbf5becf45e97e2889e58a215663fb4f2d7acb5ec523c921d6dc1960b1c7d56ac22bfa36d29a7b3f87c",
+    "role": "doctor",
+    "name": "Sumaya Mohamed"
+  }
+}
